@@ -168,7 +168,11 @@ app.post('/stats', async (req, res) => {
     // 2️⃣ Get player stats from Hypixel
     const hypixelApiKey = process.env.HYPIXEL_API_KEY;
     const hypixelRes = await fetch(`https://api.hypixel.net/player?key=${hypixelApiKey}&uuid=${uuid}`);
-    if (!hypixelRes.ok) throw new Error("Failed to fetch Hypixel stats");
+     if (!hypixelRes.ok) {
+      const bodyText = await hypixelRes.text().catch(() => '<no body>');
+      console.error(`Hypixel API returned ${hypixelRes.status} ${hypixelRes.statusText} — body: ${bodyText}`);
+      throw new Error("Failed to fetch Hypixel stats");
+    }
     const hypixelData = await hypixelRes.json();
     const player = hypixelData.player;
     if (!player) throw new Error("Minecraft player not found on Hypixel");
